@@ -33,17 +33,23 @@ public class PlayerController : MonoBehaviour
     private float horizontalInput;
     private bool isGrounded;
     private PlayerInventory inventory;
+    private Animator animator;
+    private SpriteRenderer spriteRenderer; // Bunu ekle
 
-    private void Awake()
+private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         inventory = GetComponent<PlayerInventory>();
+        animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>(); 
     }
 
     private void Update()
     {
         ReadInput();
         CheckGround();
+        UpdateAnimator();
+        FlipSprite(); // BU SATIRI EKLEMEN GEREKİYORDU!
 
         if (JumpPressed() && isGrounded)
         {
@@ -204,4 +210,33 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
+private void FlipSprite()
+{
+    // Sağa giderken (D tuşu)
+    if (horizontalInput > 0)
+    {
+        // X ve Y değerlerini 1.5 yapıyoruz
+        transform.localScale = new Vector3(1.5f, 1.5f, 1f);
+    }
+    // Sola giderken (A tuşu)
+    else if (horizontalInput < 0)
+    {
+        // Sadece X değerini -1.5 yapıyoruz, Y yine 1.5 kalıyor
+        transform.localScale = new Vector3(-1.5f, 1.5f, 1f);
+    }
+}
+   private void UpdateAnimator()
+{
+    if (animator == null) return;
+
+    // Yürüme kontrolü
+    animator.SetFloat("Speed", Mathf.Abs(horizontalInput));
+
+    // Zıplama/Yere değme kontrolü
+    animator.SetBool("IsGrounded", isGrounded);
+    
+    // Opsiyonel: Eğer dikey hıza göre düşüş animasyonu eklemek istersen 
+    // rb.linearVelocity.y değerini de bir float olarak gönderebilirsin.
+    Debug.Log("Yere değiyor mu: " + isGrounded);
+}
 }
