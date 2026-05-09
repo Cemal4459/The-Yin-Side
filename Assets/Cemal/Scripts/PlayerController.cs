@@ -2,18 +2,6 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    public enum PlayerType
-    {
-        White,
-        Black
-    }
-
-    [Header("Player")]
-    public PlayerType playerType;
-
-    [Header("Allowed Colors")]
-    public StarColor[] allowedColors;
-
     [Header("Movement")]
     public float moveSpeed = 6f;
     public float jumpForce = 11f;
@@ -25,8 +13,6 @@ public class PlayerController : MonoBehaviour
 
     [Header("Controls")]
     public bool useWASD = true;
-
-    [Header("Interaction")]
     public float interactRange = 1f;
 
     private Rigidbody2D rb;
@@ -34,14 +20,12 @@ public class PlayerController : MonoBehaviour
     private bool isGrounded;
     private PlayerInventory inventory;
     private Animator animator;
-    private SpriteRenderer spriteRenderer; // Bunu ekle
 
-private void Awake()
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         inventory = GetComponent<PlayerInventory>();
         animator = GetComponent<Animator>();
-        spriteRenderer = GetComponent<SpriteRenderer>(); 
     }
 
     private void Update()
@@ -49,7 +33,7 @@ private void Awake()
         ReadInput();
         CheckGround();
         UpdateAnimator();
-        FlipSprite(); // BU SATIRI EKLEMEN GEREKİYORDU!
+        FlipSprite();
 
         if (JumpPressed() && isGrounded)
         {
@@ -67,31 +51,21 @@ private void Awake()
     private void ReadInput()
     {
         horizontalInput = 0f;
-
         if (useWASD)
         {
-            if (Input.GetKey(KeyCode.A))
-                horizontalInput = -1f;
-
-            if (Input.GetKey(KeyCode.D))
-                horizontalInput = 1f;
+            if (Input.GetKey(KeyCode.A)) horizontalInput = -1f;
+            if (Input.GetKey(KeyCode.D)) horizontalInput = 1f;
         }
         else
         {
-            if (Input.GetKey(KeyCode.LeftArrow))
-                horizontalInput = -1f;
-
-            if (Input.GetKey(KeyCode.RightArrow))
-                horizontalInput = 1f;
+            if (Input.GetKey(KeyCode.LeftArrow)) horizontalInput = -1f;
+            if (Input.GetKey(KeyCode.RightArrow)) horizontalInput = 1f;
         }
     }
 
     private bool JumpPressed()
     {
-        if (useWASD)
-            return Input.GetKeyDown(KeyCode.W);
-
-        return Input.GetKeyDown(KeyCode.UpArrow);
+        return useWASD ? Input.GetKeyDown(KeyCode.W) : Input.GetKeyDown(KeyCode.UpArrow);
     }
 
     private void Jump()
@@ -101,108 +75,50 @@ private void Awake()
 
     private void CheckGround()
     {
-        if (groundCheck == null)
-        {
-            isGrounded = false;
-            return;
-        }
-
-        isGrounded = Physics2D.OverlapCircle(
-            groundCheck.position,
-            groundCheckRadius,
-            groundLayer
-        );
+        isGrounded = groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
 
     private void HandleInteraction()
     {
-        KeyCode pickupKey;
-        KeyCode dropKey;
-        KeyCode useKey;
+        KeyCode pickupKey = useWASD ? KeyCode.E : KeyCode.Keypad1;
+        KeyCode dropKey = useWASD ? KeyCode.Q : KeyCode.Keypad2;
+        KeyCode useKey = useWASD ? KeyCode.F : KeyCode.Keypad3;
 
-        if (useWASD)
-        {
-            pickupKey = KeyCode.E;
-            dropKey = KeyCode.Q;
-            useKey = KeyCode.F;
-        }
-        else
-        {
-            pickupKey = KeyCode.Keypad1;
-            dropKey = KeyCode.Keypad2;
-            useKey = KeyCode.Keypad3;
-        }
-
-        if (Input.GetKeyDown(pickupKey))
-        {
-            TryPickupStar();
-        }
-
-        if (Input.GetKeyDown(dropKey))
-        {
-            DropStar();
-        }
-
-        if (Input.GetKeyDown(useKey))
-        {
-            TryUseSocket();
-        }
+        if (Input.GetKeyDown(pickupKey)) TryPickupStar();
+        if (Input.GetKeyDown(dropKey)) DropStar();
+        if (Input.GetKeyDown(useKey)) TryUseSocket();
     }
 
     private void TryPickupStar()
     {
-        if (inventory.HasStar())
-            return;
+        if (inventory.HasStar()) return;
 
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, interactRange);
-
         foreach (Collider2D hit in hits)
         {
             Star star = hit.GetComponent<Star>();
-
             if (star != null && !star.isInsertedInDoor)
             {
-                if (!CanCarryColor(star.starColor))
-                {
-                    Debug.Log(playerType + " cannot carry " + star.starColor);
-                    return;
-                }
-
+                // Envanter içindeki isDarkColor kuralına göre toplar
                 inventory.PickupStar(star);
-                Debug.Log(gameObject.name + " picked up " + star.starColor);
                 break;
             }
         }
     }
 
-    private bool CanCarryColor(StarColor color)
-    {
-        foreach (StarColor allowed in allowedColors)
-        {
-            if (allowed == color)
-                return true;
-        }
-
-        return false;
-    }
-
     private void DropStar()
     {
-        if (!inventory.HasStar())
-            return;
-
-        Vector3 dropPosition = transform.position + Vector3.right * 1f;
+        if (!inventory.HasStar()) return;
+        Vector3 dropPosition = transform.position + (horizontalInput >= 0 ? Vector3.right : Vector3.left);
         inventory.DropStar(dropPosition);
     }
 
     private void TryUseSocket()
     {
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, interactRange);
-
         foreach (Collider2D hit in hits)
         {
             DoorSocket socket = hit.GetComponent<DoorSocket>();
-
             if (socket != null)
             {
                 socket.Interact(inventory);
@@ -210,33 +126,17 @@ private void Awake()
             }
         }
     }
-private void FlipSprite()
-{
-    // Sağa giderken (D tuşu)
-    if (horizontalInput > 0)
-    {
-        // X ve Y değerlerini 1.5 yapıyoruz
-        transform.localScale = new Vector3(1.5f, 1.5f, 1f);
-    }
-    // Sola giderken (A tuşu)
-    else if (horizontalInput < 0)
-    {
-        // Sadece X değerini -1.5 yapıyoruz, Y yine 1.5 kalıyor
-        transform.localScale = new Vector3(-1.5f, 1.5f, 1f);
-    }
-}
-   private void UpdateAnimator()
-{
-    if (animator == null) return;
 
-    // Yürüme kontrolü
-    animator.SetFloat("Speed", Mathf.Abs(horizontalInput));
+    private void FlipSprite()
+    {
+        if (horizontalInput > 0) transform.localScale = new Vector3(1.5f, 1.5f, 1f);
+        else if (horizontalInput < 0) transform.localScale = new Vector3(-1.5f, 1.5f, 1f);
+    }
 
-    // Zıplama/Yere değme kontrolü
-    animator.SetBool("IsGrounded", isGrounded);
-    
-    // Opsiyonel: Eğer dikey hıza göre düşüş animasyonu eklemek istersen 
-    // rb.linearVelocity.y değerini de bir float olarak gönderebilirsin.
-    Debug.Log("Yere değiyor mu: " + isGrounded);
-}
+    private void UpdateAnimator()
+    {
+        if (animator == null) return;
+        animator.SetFloat("Speed", Mathf.Abs(horizontalInput));
+        animator.SetBool("IsGrounded", isGrounded);
+    }
 }
