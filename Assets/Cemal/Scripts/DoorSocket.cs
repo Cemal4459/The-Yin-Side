@@ -7,14 +7,14 @@ public class DoorSocket : MonoBehaviour
     public SpriteRenderer doorRenderer; 
     public Sprite openDoorSprite; 
     public Sprite closedDoorSprite; 
-    public GameObject starOnDoor; // Kapı üzerindeki o siyah/renkli yıldız görseli
+    public GameObject starOnDoor; 
 
     [Header("Durum")]
-    public Star insertedStar; // Kapıya takılı olan asıl yıldız verisi
+    public Star insertedStar; 
     public bool isOpened => insertedStar != null;
-    private Collider2D doorCollider;
+    protected Collider2D doorCollider;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         doorCollider = GetComponent<Collider2D>();
         if(starOnDoor != null) starOnDoor.SetActive(false);
@@ -25,7 +25,6 @@ public class DoorSocket : MonoBehaviour
     {
         if (!isOpened)
         {
-            // KAPI KAPALIYSA: Yıldız takma kontrolü
             if (playerInv.HasStar() && playerInv.carriedStar.starColor == requiredColor)
             {
                 PlaceStar(playerInv);
@@ -33,8 +32,6 @@ public class DoorSocket : MonoBehaviour
         }
         else
         {
-            // KAPI AÇIKSA: Geri alma kontrolü
-            // GDD KURALI: Sadece doğru karakter kendi yıldızını geri alabilir!
             if (!playerInv.HasStar() && insertedStar.isDarkColor == playerInv.isBlackPlayer)
             {
                 RemoveStar(playerInv);
@@ -46,35 +43,30 @@ public class DoorSocket : MonoBehaviour
         }
     }
 
-    private void PlaceStar(PlayerInventory playerInv)
+    // "protected virtual" yaptık ki SpecialDoorSocket burayı genişletebilsin
+    protected virtual void PlaceStar(PlayerInventory playerInv)
     {
-        insertedStar = playerInv.carriedStar; // Yıldız referansını sakla
-        playerInv.carriedStar = null; // Envanterden çıkar
+        insertedStar = playerInv.carriedStar;
+        playerInv.carriedStar = null;
         
-        starOnDoor.SetActive(true); // Kapıdaki görseli aç
-        doorRenderer.sprite = openDoorSprite; // Kapıyı aç
+        if(starOnDoor != null) starOnDoor.SetActive(true);
+        if(doorRenderer != null) doorRenderer.sprite = openDoorSprite;
         
-        // HATA BURADAYDI: isOpened = true; satırını sildik çünkü otomatik hesaplanıyor.
-
         if(doorCollider != null) doorCollider.isTrigger = true; 
         
         playerInv.UpdateUI(); 
     }
 
-    private void RemoveStar(PlayerInventory playerInv)
+    protected virtual void RemoveStar(PlayerInventory playerInv)
     {
-        // Yıldızı tekrar envantere ver
         playerInv.carriedStar = insertedStar;
         
-        // Kapıdaki görseli sıfırla
-        starOnDoor.SetActive(false);
-        doorRenderer.sprite = closedDoorSprite;
+        if(starOnDoor != null) starOnDoor.SetActive(false);
+        if(doorRenderer != null) doorRenderer.sprite = closedDoorSprite;
         
         if(doorCollider != null) doorCollider.isTrigger = false;
         
-        // HATA BURADAYDI: isOpened = false; satırını sildik.
-        
-        insertedStar = null; // Bu satır çalıştığında isOpened zaten kendiliğinden false olur.
+        insertedStar = null;
         playerInv.UpdateUI(); 
     }
 }

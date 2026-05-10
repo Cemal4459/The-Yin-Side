@@ -18,7 +18,7 @@ public class RoomManager : MonoBehaviour
     {
         if (rooms == null || rooms.Length == 0)
         {
-            Debug.LogError("RoomManager: Rooms array boş! Inspector'dan Room_1 ve Room_2 ekle.");
+            Debug.LogError("RoomManager: Rooms array boş!");
             return;
         }
 
@@ -34,9 +34,24 @@ public class RoomManager : MonoBehaviour
             RoomUIManager.Instance.RefreshButtons();
         }
     }
+    private void Update()
+{
+    // Test amaçlı: L tuşuna basınca tüm odaları aç
+    if (Input.GetKeyDown(KeyCode.L))
+    {
+        foreach (Room room in rooms)
+        {
+            room.isUnlocked = true;
+        }
+        if (RoomUIManager.Instance != null) RoomUIManager.Instance.RefreshButtons();
+        Debug.Log("TÜM ODALAR TEST İÇİN AÇILDI!");
+    }
+}
 
     public void GoToRoom(Room targetRoom)
     {
+        if (targetRoom == null) return;
+
         if (!targetRoom.isUnlocked)
         {
             Debug.Log("This room is locked!");
@@ -48,6 +63,8 @@ public class RoomManager : MonoBehaviour
 
     public void UnlockAndGoToRoom(Room targetRoom)
     {
+        if (targetRoom == null) return;
+
         targetRoom.isUnlocked = true;
 
         if (RoomUIManager.Instance != null)
@@ -60,7 +77,19 @@ public class RoomManager : MonoBehaviour
 
     private void MoveToRoom(Room targetRoom)
     {
-        CameraRoomSystem.Instance.MoveToRoom(targetRoom.transform.position);
+        // GÜVENLİK KONTROLLERİ: Hata almanı önler
+        if (targetRoom.spawnPoint == null) {
+            Debug.LogError(targetRoom.gameObject.name + " odasında Spawn Point atanmamış!");
+            return;
+        }
+        if (whitePlayer == null || blackPlayer == null) {
+            Debug.LogError("RoomManager: Karakterler (White/Black Player) atanmamış!");
+            return;
+        }
+
+        // Kamera sistemi var mı kontrol et
+        if (CameraRoomSystem.Instance != null)
+            CameraRoomSystem.Instance.MoveToRoom(targetRoom.transform.position);
 
         Vector3 spawn = targetRoom.spawnPoint.position;
 

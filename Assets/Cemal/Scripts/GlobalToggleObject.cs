@@ -2,57 +2,25 @@ using UnityEngine;
 
 public class GlobalToggleObject : MonoBehaviour
 {
-    [Header("Positions")]
-    public Vector3 activePosition;
-    public Vector3 inactivePosition;
+    [Header("Hareket Ayarları")]
+    public Vector3 posA; // Kapalı/Başlangıç konumu
+    public Vector3 posB; // Açık/Hedef konumu
+    public float speed = 5f;
 
-    [Header("State")]
-    public bool isActive = true;
-
-    [Header("Move Speed")]
-    public float moveSpeed = 5f;
-
-    private Collider2D col;
-
-    private void Awake()
-    {
-        col = GetComponent<Collider2D>();
-
-        if (isActive)
-        {
-            transform.localPosition = activePosition;
-        }
-        else
-        {
-            transform.localPosition = inactivePosition;
-        }
-
-        UpdateCollider();
-    }
+    [Header("Durum")]
+    public bool isToggled = false; // Butona basıldı mı?
 
     private void Update()
     {
-        Vector3 targetPos = isActive ? activePosition : inactivePosition;
-
-        transform.localPosition = Vector3.Lerp(
-            transform.localPosition,
-            targetPos,
-            moveSpeed * Time.deltaTime
-        );
+        // Hedef konumu belirle
+        Vector3 targetPos = isToggled ? posB : posA;
+        
+        // Obje yumuşak bir şekilde hedefe gitsin
+        transform.localPosition = Vector3.Lerp(transform.localPosition, targetPos, Time.deltaTime * speed);
     }
 
     public void Toggle()
     {
-        isActive = !isActive;
-
-        UpdateCollider();
-    }
-
-    private void UpdateCollider()
-    {
-        if (col != null)
-        {
-            col.enabled = isActive;
-        }
+        isToggled = !isToggled;
     }
 }
