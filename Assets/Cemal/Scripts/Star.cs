@@ -8,4 +8,6 @@ public class Star : MonoBehaviour
 
     [HideInInspector]
     public bool isInsertedInDoor = false;
+
+    public bool anyoneCanPickup = false; // Bunu Inspector'dan tiklersen herkes alabilir.
 }

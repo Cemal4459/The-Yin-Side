@@ -106,10 +106,20 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void DropStar()
+private void DropStar()
     {
         if (!inventory.HasStar()) return;
-        Vector3 dropPosition = transform.position + (horizontalInput >= 0 ? Vector3.right : Vector3.left);
+
+        // Ayar Değişkenleri
+        float yanaBırakmaMesafesi = 0.8f; // Karakterin ne kadar önüne düşsün?
+        float asagiIndirmeMiktari = 0.6f; // Karakterin merkezinden ne kadar aşağı düşsün? (Ayak hizası için)
+
+        // Karakterin baktığı yöne göre sağa veya sola ofset ver
+        Vector3 sideOffset = (transform.localScale.x > 0 ? Vector3.right : Vector3.left) * yanaBırakmaMesafesi;
+        
+        // Yıldızı karakterin merkezinden biraz aşağıya ve biraz önüne konumlandır
+        Vector3 dropPosition = transform.position + sideOffset + (Vector3.down * asagiIndirmeMiktari);
+        
         inventory.DropStar(dropPosition);
     }
 

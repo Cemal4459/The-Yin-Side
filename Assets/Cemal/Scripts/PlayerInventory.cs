@@ -14,16 +14,20 @@ public class PlayerInventory : MonoBehaviour
         return carriedStar != null;
     }
 
-    public void PickupStar(Star star)
+public void PickupStar(Star star)
+{
+    // EĞER yıldız "herkes alabilir" olarak işaretliyse VEYA renkler tutuyorsa al
+    if ((star.anyoneCanPickup || star.isDarkColor == isBlackPlayer) && carriedStar == null)
     {
-        // GDD Kuralı: Karakter sadece kendi tonundaki yıldızı alabilir.
-        if (star.isDarkColor == isBlackPlayer && carriedStar == null)
-        {
-            carriedStar = star;
-            star.gameObject.SetActive(false);
-            UpdateUI();
-        }
+        carriedStar = star;
+        star.gameObject.SetActive(false);
+        UpdateUI();
     }
+    else
+    {
+        Debug.Log("Bu yıldız benim rengimde değil ve ortak bir anahtar da değil!");
+    }
+}
 
     public void DropStar(Vector3 dropPos)
     {
